@@ -11,7 +11,6 @@ use App\Repository\AgentRepository;
 use App\Repository\SiteRepository;
 use App\Repository\PaymentRepository;
 use App\Repository\UserRepository;
-use App\Service\PdfService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -49,7 +48,7 @@ use App\Service\Report\AgentReportService;
 use App\Service\Report\SiteReportService;
 use App\Service\Report\SiteDetailsReportService;
 use App\Service\Report\SiteInvoiceReportService;
-
+use App\Service\Report\PdfService;
 
 
 
@@ -96,21 +95,30 @@ public function agents(
         'stats' => $data['stats'],
     ]);
 }
-  #[Route('/agents/search', name: 'admin_agents_search')]
-public function agentsSearch(
-    Request $request,
-    AgentSearchService $agentSearchService
-): Response {
-    $q = $request->query->get('q');
-    $status = $request->query->get('status');
-    $siteId = $request->query->getInt('site');
+ #[Route('/agents/search', name: 'admin_agents_search')]
+    public function agentsSearch(Request $request, AgentRepository $agentRepo): Response
+    {
+        $q = $request->query->get('q', '');
+        $status = $request->query->get('status', '');
 
-    $agents = $agentSearchService->search($q, $status, $siteId);
+        $qb = $agentRepo->createQueryBuilder('a');
 
-    return $this->render('admin/agents/_agents_table.html.twig', [
-        'agents' => $agents,
-    ]);
-}
+        if ($q) {
+            $qb->andWhere('a.firstName LIKE :q OR a.lastName LIKE :q OR a.phone LIKE :q')
+               ->setParameter('q', '%' . $q . '%');
+        }
+
+        if ($status) {
+            $qb->andWhere('a.status = :status')
+               ->setParameter('status', $status);
+        }
+
+        $agents = $qb->getQuery()->getResult();
+
+        return $this->render('admin/agents/_agents_table.html.twig', [
+            'agents' => $agents,
+        ]);
+    }
 
    #[Route('/agents/new', name: 'admin_agent_new')]
 public function newAgent(
@@ -148,61 +156,41 @@ public function newAgent(
 
 
    #[Route('/agents/{id}/edit', name: 'admin_agent_edit')]
-public function editAgent(
-    Request $request,
-    AgentRepository $agentRepo,
-    AgentUpdaterService $agentUpdaterService,
-    int $id
-): Response {
-    $agent = $agentRepo->find($id);
+    public function editAgent(Request $request, AgentRepository $agentRepo, EntityManagerInterface $em, int $id): Response
+    {
+        $agent = $agentRepo->find($id);
 
-    if (!$agent) {
-        throw $this->createNotFoundException("Agent non trouvé");
+        if (!$agent) {
+            throw $this->createNotFoundException("Agent non trouvé");
+        }
+
+        $form = $this->createFormBuilder($agent)
+            ->add('firstName', TextType::class, ['label' => 'Prénom'])
+            ->add('lastName', TextType::class, ['label' => 'Nom'])
+            ->add('phone', TextType::class, ['label' => 'Téléphone', 'required' => false])
+            ->add('hourlyRate', MoneyType::class, ['label' => 'Taux horaire', 'currency' => 'EUR'])
+            ->add('status', ChoiceType::class, [
+                'label' => 'Statut',
+                'choices' => [
+                    'Actif' => 'ACTIF',
+                    'Inactif' => 'INACTIF',
+                ],
+            ])
+            ->getForm();
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+            $this->addFlash('success', 'Agent modifié avec succès !');
+            return $this->redirectToRoute('admin_agents');
+        }
+
+        return $this->render('admin/agents/agent_edit.html.twig', [
+            'form' => $form->createView(),
+            'agent' => $agent,
+        ]);
     }
-
-    $form = $this->createFormBuilder($agent)
-        ->add('firstName', TextType::class, [
-            'label' => 'Prénom'
-        ])
-        ->add('lastName', TextType::class, [
-            'label' => 'Nom'
-        ])
-        ->add('phone', TextType::class, [
-            'label' => 'Téléphone',
-            'required' => false
-        ])
-        ->add('hourlyRate', MoneyType::class, [
-            'label' => 'Taux horaire',
-            'currency' => 'EUR'
-        ])
-        ->add('site', EntityType::class, [
-            'class' => Site::class,
-            'choice_label' => 'name',
-            'label' => 'Site'
-        ])
-        ->add('status', ChoiceType::class, [
-            'label' => 'Statut',
-            'choices' => [
-                'Actif' => 'ACTIF',
-                'Inactif' => 'INACTIF',
-            ],
-        ])
-        ->getForm();
-
-    $form->handleRequest($request);
-
-    if ($form->isSubmitted() && $form->isValid()) {
-        $agentUpdaterService->update($agent);
-
-        $this->addFlash('success', 'Agent modifié avec succès !');
-        return $this->redirectToRoute('admin_agents');
-    }
-
-    return $this->render('admin/agents/agent_edit.html.twig', [
-        'form' => $form->createView(),
-        'agent' => $agent,
-    ]);
-}
 
 
   #[Route('/agents/{id}/delete', name: 'admin_agent_delete', methods: ['POST'])]
@@ -623,6 +611,43 @@ public function markPaymentPaid(
 
     return $this->redirectToRoute('admin_payments');
 }
+
+    #[Route('/payments/{id}/update', name: 'admin_payment_update', methods: ['POST'])]
+    public function updatePayment(Request $request, Payment $payment, AgentRepository $agentRepo, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('payment_edit' . $payment->getId(), $request->request->get('_token'))) {
+            $this->addFlash('error', 'Token CSRF invalide.');
+            return $this->redirectToRoute('app_payment_edit', ['id' => $payment->getId()]);
+        }
+
+        $agentId = $request->request->get('agent_id');
+        $period = $request->request->get('period');
+        $hoursDay = $request->request->get('hours_day');
+        $hoursNight = $request->request->get('hours_night');
+        $amount = $request->request->get('amount');
+        $paymentDate = $request->request->get('payment_date');
+
+        $agent = $agentRepo->find($agentId);
+        if ($agent) {
+            $payment->setAgent($agent);
+        }
+
+        $payment->setPeriod($period);
+        $payment->setTotalHoursDay($hoursDay);
+        $payment->setTotalHoursNight($hoursNight);
+        $payment->setTotalAmount($amount);
+        
+        if ($paymentDate) {
+            $payment->setPaymentDate(new \DateTime($paymentDate));
+        } else {
+            $payment->setPaymentDate(null);
+        }
+
+        $em->flush();
+        $this->addFlash('success', 'Paiement modifié avec succès.');
+
+        return $this->redirectToRoute('admin_payments');
+    }
 
 
     // ==================== UTILISATEURS ====================
