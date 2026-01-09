@@ -2,15 +2,14 @@
 
 namespace App\Service\Dashboard;
 
-use App\Entity\Site;
-use App\Repository\AgentRepository;
+use App\Repository\EmployeeRepository;
 use App\Repository\ShiftRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class DashboardStatsService
 {
     public function __construct(
-        private AgentRepository $agentRepo,
+        private EmployeeRepository $agentRepo,
         private ShiftRepository $shiftRepo,
         private EntityManagerInterface $em
     ) {}
@@ -36,7 +35,7 @@ class DashboardStatsService
 
         $totalSalary = $this->shiftRepo->createQueryBuilder('s')
             ->select('SUM(a.hourlyRate * 8)')
-            ->join('s.agent', 'a')
+            ->join('s.employee', 'a')
             ->where('s.shiftDate BETWEEN :start AND :end')
             ->setParameter('start', $startOfMonth)
             ->setParameter('end', $endOfMonth)
@@ -49,7 +48,7 @@ class DashboardStatsService
         $unassignedShifts = $this->shiftRepo->createQueryBuilder('s')
             ->select('COUNT(s.id)')
             ->where('s.shiftDate = :tomorrow')
-            ->andWhere('s.agent IS NULL')
+            ->andWhere('s.employee IS NULL')
             ->setParameter('tomorrow', $tomorrow)
             ->getQuery()
             ->getSingleScalarResult();
@@ -64,26 +63,7 @@ class DashboardStatsService
             ->getSingleScalarResult();
 
         // ====== APERÇU DES SITES ======
-        $sites = $this->em->getRepository(Site::class)->findAll();
         $siteOverview = [];
-
-        foreach ($sites as $site) {
-            $agentCount = count(
-                $this->shiftRepo->createQueryBuilder('s')
-                    ->select('DISTINCT a.id')
-                    ->join('s.agent', 'a')
-                    ->where('s.site = :site')
-                    ->setParameter('site', $site)
-                    ->getQuery()
-                    ->getResult()
-            );
-
-            $siteOverview[] = [
-                'name'   => $site->getName(),
-                'agents' => $agentCount,
-                'hours'  => '24h/24 - 7j/7',
-            ];
-        }
 
         return [
             'stats' => [

@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Planning du {{ date|date('d/m/Y') }} - Phoenix Security{% endblock %}
+{% block title %}Planning du {{ date|date('d/m/Y') }} - Entreprise{% endblock %}
 
 {% block page_title %}
     <i class="bi bi-calendar-day me-2"></i>Planning du {{ date|date('l d F Y')|capitalize }}
@@ -54,7 +54,7 @@
                 <thead class="bg-light">
                     <tr>
                         <th class="border-0 px-4 py-3">Horaires</th>
-                        <th class="border-0 py-3">Agent</th>
+                        <th class="border-0 py-3">Employé</th>
                         <th class="border-0 py-3">Site</th>
                         <th class="border-0 py-3">Type</th>
                         <th class="border-0 py-3">Statut</th>
@@ -84,14 +84,14 @@
                                 </div>
                             </td>
                             <td class="py-3">
-                                {% if shift.agent %}
+                                {% if shift.employee %}
                                     <div class="d-flex align-items-center">
                                         <div class="avatar-circle bg-secondary text-white me-2">
-                                            {{ shift.agent.firstName|slice(0, 1)|upper }}{{ shift.agent.lastName|slice(0, 1)|upper }}
+                                            {{ shift.employee.firstName|slice(0, 1)|upper }}{{ shift.employee.lastName|slice(0, 1)|upper }}
                                         </div>
                                         <div>
-                                            <div class="fw-semibold">{{ shift.agent.firstName }} {{ shift.agent.lastName }}</div>
-                                            <small class="text-muted">{{ shift.agent.phone ?? 'Pas de téléphone' }}</small>
+                                            <div class="fw-semibold">{{ shift.employee.firstName }} {{ shift.employee.lastName }}</div>
+                                            <small class="text-muted">{{ shift.employee.phone ?? 'Pas de téléphone' }}</small>
                                         </div>
                                     </div>
                                 {% else %}
@@ -99,16 +99,7 @@
                                 {% endif %}
                             </td>
                             <td class="py-3">
-                                {% if shift.site %}
-                                    <div>
-                                        <div class="fw-semibold">{{ shift.site.name }}</div>
-                                        <small class="text-muted">
-                                            <i class="bi bi-geo-alt me-1"></i>{{ shift.site.address|slice(0, 30) }}{% if shift.site.address|length > 30 %}...{% endif %}
-                                        </small>
-                                    </div>
-                                {% else %}
-                                    <span class="text-muted fst-italic">Non défini</span>
-                                {% endif %}
+                                <span class="text-muted fst-italic">-</span>
                             </td>
                             <td class="py-3">
                                 {% set typeConfig = {
@@ -158,8 +149,7 @@
                                                 <p>Êtes-vous sûr de vouloir supprimer ce shift ?</p>
                                                 <div class="bg-light rounded-3 p-3">
                                                     <strong>{{ shift.startTime|date('H:i') }} - {{ shift.endTime|date('H:i') }}</strong><br>
-                                                    {% if shift.agent %}Agent: {{ shift.agent.firstName }} {{ shift.agent.lastName }}{% endif %}<br>
-                                                    {% if shift.site %}Site: {{ shift.site.name }}{% endif %}
+                                                    {% if shift.employee %}Employé: {{ shift.employee.firstName }} {{ shift.employee.lastName }}{% endif %}<br>
                                                 </div>
                                             </div>
                                             <div class="modal-footer border-0">
@@ -192,14 +182,14 @@
                             <i class="bi bi-people fs-4 text-primary"></i>
                         </div>
                         <div>
-                            {% set uniqueAgents = [] %}
+                            {% set uniqueEmployees = [] %}
                             {% for shift in shifts %}
-                                {% if shift.agent and shift.agent.id not in uniqueAgents %}
-                                    {% set uniqueAgents = uniqueAgents|merge([shift.agent.id]) %}
+                                {% if shift.employee and shift.employee.id not in uniqueEmployees %}
+                                    {% set uniqueEmployees = uniqueEmployees|merge([shift.employee.id]) %}
                                 {% endif %}
                             {% endfor %}
-                            <h3 class="mb-0">{{ uniqueAgents|length }}</h3>
-                            <small class="text-muted">Agent{{ uniqueAgents|length > 1 ? 's' : '' }} mobilisé{{ uniqueAgents|length > 1 ? 's' : '' }}</small>
+                            <h3 class="mb-0">{{ uniqueEmployees|length }}</h3>
+                            <small class="text-muted">Employé{{ uniqueEmployees|length > 1 ? 's' : '' }} mobilisé{{ uniqueEmployees|length > 1 ? 's' : '' }}</small>
                         </div>
                     </div>
                 </div>
@@ -213,14 +203,8 @@
                             <i class="bi bi-building fs-4 text-success"></i>
                         </div>
                         <div>
-                            {% set uniqueSites = [] %}
-                            {% for shift in shifts %}
-                                {% if shift.site and shift.site.id not in uniqueSites %}
-                                    {% set uniqueSites = uniqueSites|merge([shift.site.id]) %}
-                                {% endif %}
-                            {% endfor %}
-                            <h3 class="mb-0">{{ uniqueSites|length }}</h3>
-                            <small class="text-muted">Site{{ uniqueSites|length > 1 ? 's' : '' }} couvert{{ uniqueSites|length > 1 ? 's' : '' }}</small>
+                            <h3 class="mb-0">-</h3>
+                            <small class="text-muted">Site(s)</small>
                         </div>
                     </div>
                 </div>

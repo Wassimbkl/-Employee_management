@@ -27,16 +27,16 @@ class UserFixtures extends Fixture
         $admin->setPassword($this->passwordHasher->hashPassword($admin, '0000'));
         $manager->persist($admin);
 
-        // Agent
-        $agent = new User();
-        $agent->setEmail('agent-test@example.com');
-        if (method_exists($agent, 'setRole')) {
-            $agent->setRole('AGENT');
+        // Employee
+        $employee = new User();
+        $employee->setEmail('employee-test@example.com');
+        if (method_exists($employee, 'setRole')) {
+            $employee->setRole('EMPLOYEE');
         } else {
-            $agent->setRoles(['ROLE_AGENT']);
+            $employee->setRoles(['ROLE_EMPLOYEE']);
         }
-        $agent->setPassword($this->passwordHasher->hashPassword($agent, '0000'));
-        $manager->persist($agent);
+        $employee->setPassword($this->passwordHasher->hashPassword($employee, '0000'));
+        $manager->persist($employee);
 
         $manager->flush();
     }

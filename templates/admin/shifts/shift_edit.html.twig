@@ -1,9 +1,9 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Modifier shift - Phoenix Security{% endblock %}
+{% block title %}Modifier shift - Entreprise{% endblock %}
 
 {% block page_title %}Modifier shift{% endblock %}
-{% block page_subtitle %}{{ shift.shiftDate|date('d/m/Y') }} - {{ shift.agent.firstName }} {{ shift.agent.lastName }}{% endblock %}
+{% block page_subtitle %}{{ shift.shiftDate|date('d/m/Y') }} - {{ shift.employee.firstName }} {{ shift.employee.lastName }}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -30,15 +30,9 @@
                 
                 <div class="row g-4">
                     <div class="col-md-6">
-                        <label class="form-label required">Agent</label>
-                        {{ form_widget(form.agent, {'attr': {'class': 'form-select'}}) }}
-                        {{ form_errors(form.agent) }}
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label required">Site</label>
-                        {{ form_widget(form.site, {'attr': {'class': 'form-select'}}) }}
-                        {{ form_errors(form.site) }}
+                        <label class="form-label required">Employé</label>
+                        {{ form_widget(form.employee, {'attr': {'class': 'form-select'}}) }}
+                        {{ form_errors(form.employee) }}
                     </div>
                     
                     <div class="col-md-4">
@@ -107,7 +101,7 @@
                 <div class="alert alert-light">
                     <strong>{{ shift.shiftDate|date('d/m/Y') }}</strong><br>
                     {{ shift.startTime|date('H:i') }} - {{ shift.endTime|date('H:i') }}<br>
-                    {{ shift.agent.firstName }} {{ shift.agent.lastName }} - {{ shift.site.name }}
+                    {{ shift.employee.firstName }} {{ shift.employee.lastName }}
                 </div>
                 <p class="text-danger mb-0"><small>Cette action est irréversible.</small></p>
             </div>

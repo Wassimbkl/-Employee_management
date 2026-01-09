@@ -49,8 +49,7 @@ class ShiftControllerTest extends WebTestCase
             'shift[endTime]' => 'Testing',
             'shift[type]' => 'Testing',
             'shift[status]' => 'Testing',
-            'shift[agent]' => 'Testing',
-            'shift[site]' => 'Testing',
+            'shift[employee]' => 'Testing',
         ]);
 
         self::assertResponseRedirects('/shift/');
@@ -67,8 +66,7 @@ class ShiftControllerTest extends WebTestCase
         $fixture->setEndTime('My Title');
         $fixture->setType('My Title');
         $fixture->setStatus('My Title');
-        $fixture->setAgent('My Title');
-        $fixture->setSite('My Title');
+        $fixture->setEmployee('My Title');
 
         $this->repository->add($fixture, true);
 
@@ -89,8 +87,7 @@ class ShiftControllerTest extends WebTestCase
         $fixture->setEndTime('My Title');
         $fixture->setType('My Title');
         $fixture->setStatus('My Title');
-        $fixture->setAgent('My Title');
-        $fixture->setSite('My Title');
+        $fixture->setEmployee('My Title');
 
         $this->repository->add($fixture, true);
 
@@ -102,8 +99,7 @@ class ShiftControllerTest extends WebTestCase
             'shift[endTime]' => 'Something New',
             'shift[type]' => 'Something New',
             'shift[status]' => 'Something New',
-            'shift[agent]' => 'Something New',
-            'shift[site]' => 'Something New',
+            'shift[employee]' => 'Something New',
         ]);
 
         self::assertResponseRedirects('/shift/');
@@ -115,8 +111,7 @@ class ShiftControllerTest extends WebTestCase
         self::assertSame('Something New', $fixture[0]->getEndTime());
         self::assertSame('Something New', $fixture[0]->getType());
         self::assertSame('Something New', $fixture[0]->getStatus());
-        self::assertSame('Something New', $fixture[0]->getAgent());
-        self::assertSame('Something New', $fixture[0]->getSite());
+        self::assertSame('Something New', $fixture[0]->getEmployee());
     }
 
     public function testRemove(): void
@@ -131,8 +126,7 @@ class ShiftControllerTest extends WebTestCase
         $fixture->setEndTime('My Title');
         $fixture->setType('My Title');
         $fixture->setStatus('My Title');
-        $fixture->setAgent('My Title');
-        $fixture->setSite('My Title');
+        $fixture->setEmployee('My Title');
 
         $this->repository->add($fixture, true);
 

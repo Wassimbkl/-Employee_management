@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Agents - Phoenix Security{% endblock %}
+{% block title %}Agents - Entreprise{% endblock %}
 
 {% block page_title %}Gestion des Agents{% endblock %}
 {% block page_subtitle %}{{ stats.total_agents }} agents enregistrés{% endblock %}
@@ -72,7 +72,7 @@
                     <input type="text" 
                            class="form-control" 
                            placeholder="Rechercher un agent..."
-                           hx-get="{{ path('admin_agents_search') }}"
+                           hx-get="{{ path('admin_employees_search') }}"
                            hx-trigger="keyup changed delay:300ms"
                            hx-target="#agents-list"
                            hx-swap="innerHTML"
@@ -93,7 +93,7 @@
                 </select>
             </div>
             <div class="col-12 col-md-4 text-end">
-                <a href="{{ path('app_agent_new') }}" class="btn btn-phoenix">
+                <a href="{{ path('app_employee_new') }}" class="btn btn-phoenix">
                     <i class="bi bi-plus-lg me-2"></i>Nouvel agent
                 </a>
             </div>

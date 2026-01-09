@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\PaymentRepository;
+use App\Entity\Employee;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
@@ -13,9 +14,9 @@ class Payment
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Agent::class)]
+    #[ORM\ManyToOne(targetEntity: Employee::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Agent $agent = null;
+    private ?Employee $employee = null;
 
     #[ORM\Column(length: 20)]
     private ?string $period = null; // ex: 2025-10
@@ -99,14 +100,14 @@ class Payment
         return $this;
     }
 
-    public function getAgent(): ?Agent
+    public function getEmployee(): ?Employee
     {
-        return $this->agent;
+        return $this->employee;
     }
 
-    public function setAgent(?Agent $agent): self
+    public function setEmployee(?Employee $employee): self
     {
-        $this->agent = $agent;
+        $this->employee = $employee;
 
         return $this;
     }

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\ShiftRepository;
+use App\Entity\Employee;
 use App\Validator\NoShiftOverlap;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -15,13 +16,9 @@ class Shift
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Agent::class)]
+    #[ORM\ManyToOne(targetEntity: Employee::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Agent $agent = null;
-
-    #[ORM\ManyToOne(targetEntity: Site::class)]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Site $site = null;
+    private ?Employee $employee = null;
 
     #[ORM\Column(type: 'date')]
     private ?\DateTimeInterface $shiftDate = null;
@@ -105,26 +102,14 @@ class Shift
         return $this;
     }
 
-    public function getAgent(): ?Agent
+    public function getEmployee(): ?Employee
     {
-        return $this->agent;
+        return $this->employee;
     }
 
-    public function setAgent(?Agent $agent): self
+    public function setEmployee(?Employee $employee): self
     {
-        $this->agent = $agent;
-
-        return $this;
-    }
-
-    public function getSite(): ?Site
-    {
-        return $this->site;
-    }
-
-    public function setSite(?Site $site): self
-    {
-        $this->site = $site;
+        $this->employee = $employee;
 
         return $this;
     }

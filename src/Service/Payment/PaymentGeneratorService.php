@@ -3,14 +3,14 @@
 namespace App\Service\Payment;
 
 use App\Entity\Payment;
-use App\Repository\AgentRepository;
+use App\Repository\EmployeeRepository;
 use App\Repository\ShiftRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class PaymentGeneratorService
 {
     public function __construct(
-        private AgentRepository $agentRepo,
+        private EmployeeRepository $agentRepo,
         private ShiftRepository $shiftRepo,
         private EntityManagerInterface $em
     ) {
@@ -26,7 +26,7 @@ class PaymentGeneratorService
         foreach ($agents as $agent) {
 
             $shifts = $this->shiftRepo->createQueryBuilder('s')
-                ->where('s.agent = :agent')
+                ->where('s.employee = :agent')
                 ->andWhere('s.shiftDate BETWEEN :start AND :end')
                 ->andWhere('s.status = :status')
                 ->setParameter('agent', $agent)
@@ -70,12 +70,12 @@ class PaymentGeneratorService
                 ($hoursNight * $hourlyRate * 1.25);
 
             $payment = $this->em->getRepository(Payment::class)->findOneBy([
-                'agent' => $agent,
+                'employee' => $agent,
                 'period' => $period,
             ]) ?? new Payment();
 
             $payment
-                ->setAgent($agent)
+                ->setEmployee($agent)
                 ->setPeriod($period)
                 ->setTotalHoursDay((string) $hoursDay)
                 ->setTotalHoursNight((string) $hoursNight)

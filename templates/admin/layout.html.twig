@@ -6,8 +6,8 @@
     <div class="sidebar-brand">
         <div class="sidebar-brand-icon">🔐</div>
         <div class="sidebar-brand-text">
-            Phoenix Security
-            <small>Gestion des agents</small>
+            Entreprise
+            <small>Gestion des employés</small>
         </div>
     </div>
     
@@ -19,9 +19,9 @@
             <span>Tableau de bord</span>
         </a>
         
-        <a href="{{ path('admin_agents') }}" class="sidebar-link {{ app.request.get('_route') starts with 'admin_agent' ? 'active' : '' }}">
+        <a href="{{ path('admin_employees') }}" class="sidebar-link {{ app.request.get('_route') starts with 'admin_employee' ? 'active' : '' }}">
             <i class="bi bi-people-fill"></i>
-            <span>Agents</span>
+            <span>Employés</span>
         </a>
         
         <a href="{{ path('admin_planning') }}" class="sidebar-link {{ app.request.get('_route') starts with 'admin_planning' ? 'active' : '' }}">
@@ -29,10 +29,7 @@
             <span>Planning</span>
         </a>
         
-        <a href="{{ path('admin_sites') }}" class="sidebar-link {{ app.request.get('_route') starts with 'admin_site' ? 'active' : '' }}">
-            <i class="bi bi-building"></i>
-            <span>Sites</span>
-        </a>
+        
         
         <a href="{{ path('admin_payments') }}" class="sidebar-link {{ app.request.get('_route') starts with 'admin_payment' ? 'active' : '' }}">
             <i class="bi bi-credit-card-2-front-fill"></i>

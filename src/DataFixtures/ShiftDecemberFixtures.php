@@ -3,21 +3,18 @@
 namespace App\DataFixtures;
 
 use App\Entity\Shift;
-use App\Repository\AgentRepository;
-use App\Repository\SiteRepository;
+use App\Repository\EmployeeRepository;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
 class ShiftDecemberFixtures extends Fixture implements FixtureGroupInterface
 {
-    private AgentRepository $agentRepository;
-    private SiteRepository $siteRepository;
+    private EmployeeRepository $agentRepository;
 
-    public function __construct(AgentRepository $agentRepository, SiteRepository $siteRepository)
+    public function __construct(EmployeeRepository $agentRepository)
     {
         $this->agentRepository = $agentRepository;
-        $this->siteRepository = $siteRepository;
     }
 
     public static function getGroups(): array
@@ -28,10 +25,9 @@ class ShiftDecemberFixtures extends Fixture implements FixtureGroupInterface
     public function load(ObjectManager $manager): void
     {
         $agents = $this->agentRepository->findAll();
-        $sites = $this->siteRepository->findAll();
 
-        if (empty($agents) || empty($sites)) {
-            echo "⚠️ Veuillez d'abord créer des agents et des sites.\n";
+        if (empty($agents)) {
+            echo "⚠️ Veuillez d'abord créer des agents.\n";
             return;
         }
 
@@ -103,13 +99,11 @@ class ShiftDecemberFixtures extends Fixture implements FixtureGroupInterface
 
         $count = 0;
         foreach ($shiftsConfig as $config) {
-            // Alterner entre les agents et les sites
+            // Alterner entre les agents
             $agent = $agents[$count % count($agents)];
-            $site = $sites[$count % count($sites)];
 
             $shift = new Shift();
-            $shift->setAgent($agent);
-            $shift->setSite($site);
+            $shift->setEmployee($agent);
             $shift->setShiftDate(new \DateTime("2025-12-{$config['day']}"));
             $shift->setStartTime(new \DateTime($config['start']));
             $shift->setEndTime(new \DateTime($config['end']));

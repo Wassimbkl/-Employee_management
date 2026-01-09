@@ -2,13 +2,11 @@
 
 namespace App\Controller;
 
-use App\Entity\Agent;
-use App\Entity\Site;
+use App\Entity\Employee;
 use App\Entity\Shift;
 use App\Entity\Payment;
 use App\Entity\User;
-use App\Repository\AgentRepository;
-use App\Repository\SiteRepository;
+use App\Repository\EmployeeRepository;
 use App\Repository\PaymentRepository;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -23,19 +21,16 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Repository\ShiftRepository;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use App\Service\Dashboard\DashboardStatsService;
-use App\Service\Agent\AgentStatsService;
-use App\Service\Agent\AgentSearchService;
-use App\Service\Agent\AgentCreatorService;
-use App\Service\Agent\AgentUpdaterService;
-use App\Service\Agent\AgentDeleterService;
+use App\Service\Employee\EmployeeStatsService;
+use App\Service\Employee\EmployeeSearchService;
+use App\Service\Employee\EmployeeCreatorService;
+use App\Service\Employee\EmployeeUpdaterService;
+use App\Service\Employee\EmployeeDeleterService;
 use App\Service\Planning\PlanningService;
 use App\Service\Shift\ShiftCreatorService;
 use App\Service\Shift\ShiftUpdaterService;
 use App\Service\Shift\ShiftDeleterService;
-use App\Service\Site\SiteStatsService;
-use App\Service\Site\SiteCreatorService;
-use App\Service\Site\SiteUpdaterService;
-use App\Service\Site\SiteDeleterService;
+
 use App\Service\Payment\PaymentReportService;
 use App\Service\Payment\PaymentGeneratorService;
 use App\Service\Payment\PaymentStatusService;
@@ -44,10 +39,8 @@ use App\Service\User\UserDeletionService;
 use App\Service\Report\ReportStatsService;
 use App\Service\Report\HoursReportService;
 use App\Service\Report\PaymentsReportService;
-use App\Service\Report\AgentReportService;
-use App\Service\Report\SiteReportService;
-use App\Service\Report\SiteDetailsReportService;
-use App\Service\Report\SiteInvoiceReportService;
+use App\Service\Report\EmployeeReportService;
+
 use App\Service\Report\PdfService;
 
 
@@ -68,7 +61,7 @@ public function index(
 
     // Activités récentes 
     $recentActivities = $shiftRepo->createQueryBuilder('s')
-        ->join('s.agent', 'a')
+        ->join('s.employee', 'a')
         ->orderBy('s.shiftDate', 'DESC')
         ->addOrderBy('s.startTime', 'DESC')
         ->setMaxResults(5)
@@ -83,25 +76,25 @@ public function index(
     ]);
 }
       
-// AGENTS 
-   #[Route('/agents', name: 'admin_agents')]
-public function agents(
-    AgentStatsService $agentStatsService
+// EMPLOYEES 
+   #[Route('/employees', name: 'admin_employees')]
+public function employees(
+    EmployeeStatsService $employeeStatsService
 ): Response {
-    $data = $agentStatsService->getAgentsWithStats();
+    $data = $employeeStatsService->getEmployeesWithStats();
 
-    return $this->render('admin/agents/agents.html.twig', [
-        'agents' => $data['agents'],
+    return $this->render('admin/employees/employees.html.twig', [
+        'employees' => $data['employees'],
         'stats' => $data['stats'],
     ]);
 }
- #[Route('/agents/search', name: 'admin_agents_search')]
-    public function agentsSearch(Request $request, AgentRepository $agentRepo): Response
+ #[Route('/employees/search', name: 'admin_employees_search')]
+    public function employeesSearch(Request $request, EmployeeRepository $employeeRepo): Response
     {
         $q = $request->query->get('q', '');
         $status = $request->query->get('status', '');
 
-        $qb = $agentRepo->createQueryBuilder('a');
+        $employees = $qb->createQueryBuilder('a');
 
         if ($q) {
             $qb->andWhere('a.firstName LIKE :q OR a.lastName LIKE :q OR a.phone LIKE :q')
@@ -113,21 +106,21 @@ public function agents(
                ->setParameter('status', $status);
         }
 
-        $agents = $qb->getQuery()->getResult();
+        $employees = $qb->getQuery()->getResult();
 
-        return $this->render('admin/agents/_agents_table.html.twig', [
-            'agents' => $agents,
+        return $this->render('admin/employees/_employees_table.html.twig', [
+            'employees' => $employees,
         ]);
     }
 
-   #[Route('/agents/new', name: 'admin_agent_new')]
-public function newAgent(
+   #[Route('/employees/new', name: 'admin_employee_new')]
+public function newEmployee(
     Request $request,
-    AgentCreatorService $agentCreatorService
+    EmployeeCreatorService $employeeCreatorService
 ): Response {
-    $agent = new Agent();
+    $employee = new Employee();
 
-    $form = $this->createFormBuilder($agent)
+    $form = $this->createFormBuilder($employee)
         ->add('firstName', TextType::class, ['label' => 'Prénom'])
         ->add('lastName', TextType::class, ['label' => 'Nom'])
         ->add('phone', TextType::class, [
@@ -143,28 +136,28 @@ public function newAgent(
     $form->handleRequest($request);
 
     if ($form->isSubmitted() && $form->isValid()) {
-        $agentCreatorService->create($agent);
+        $employeeCreatorService->create($employee);
 
-        $this->addFlash('success', 'Agent créé avec succès !');
-        return $this->redirectToRoute('admin_agents');
+        $this->addFlash('success', 'Employé créé avec succès !');
+        return $this->redirectToRoute('admin_employees');
     }
 
-    return $this->render('admin/agents/agent_new.html.twig', [
+    return $this->render('admin/employees/employee_new.html.twig', [
         'form' => $form->createView(),
     ]);
 }
 
 
-   #[Route('/agents/{id}/edit', name: 'admin_agent_edit')]
-    public function editAgent(Request $request, AgentRepository $agentRepo, EntityManagerInterface $em, int $id): Response
+   #[Route('/employees/{id}/edit', name: 'admin_employee_edit')]
+    public function editEmployee(Request $request, EmployeeRepository $employeeRepo, EntityManagerInterface $em, int $id): Response
     {
-        $agent = $agentRepo->find($id);
+        $employee = $employeeRepo->find($id);
 
-        if (!$agent) {
-            throw $this->createNotFoundException("Agent non trouvé");
+        if (!$employee) {
+            throw $this->createNotFoundException("Employé non trouvé");
         }
 
-        $form = $this->createFormBuilder($agent)
+        $form = $this->createFormBuilder($employee)
             ->add('firstName', TextType::class, ['label' => 'Prénom'])
             ->add('lastName', TextType::class, ['label' => 'Nom'])
             ->add('phone', TextType::class, ['label' => 'Téléphone', 'required' => false])
@@ -182,36 +175,36 @@ public function newAgent(
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
-            $this->addFlash('success', 'Agent modifié avec succès !');
-            return $this->redirectToRoute('admin_agents');
+            $this->addFlash('success', 'Employé modifié avec succès !');
+            return $this->redirectToRoute('admin_employees');
         }
 
-        return $this->render('admin/agents/agent_edit.html.twig', [
+        return $this->render('admin/employees/employee_edit.html.twig', [
             'form' => $form->createView(),
-            'agent' => $agent,
+            'employee' => $employee,
         ]);
     }
 
 
-  #[Route('/agents/{id}/delete', name: 'admin_agent_delete', methods: ['POST'])]
-public function deleteAgent(
+  #[Route('/employees/{id}/delete', name: 'admin_employee_delete', methods: ['POST'])]
+public function deleteEmployee(
     Request $request,
-    AgentRepository $agentRepo,
-    AgentDeleterService $agentDeleterService,
+    EmployeeRepository $employeeRepo,
+    EmployeeDeleterService $employeeDeleterService,
     int $id
 ): Response {
-    $agent = $agentRepo->find($id);
+    $employee = $employeeRepo->find($id);
 
-    if (!$agent) {
-        throw $this->createNotFoundException("Agent non trouvé");
+    if (!$employee) {
+        throw $this->createNotFoundException("Employé non trouvé");
     }
 
-    if ($this->isCsrfTokenValid('delete' . $agent->getId(), $request->request->get('_token'))) {
-        $agentDeleterService->delete($agent);
-        $this->addFlash('success', 'Agent supprimé avec succès !');
+    if ($this->isCsrfTokenValid('delete' . $employee->getId(), $request->request->get('_token'))) {
+        $employeeDeleterService->delete($employee);
+        $this->addFlash('success', 'Employé supprimé avec succès !');
     }
 
-    return $this->redirectToRoute('admin_agents');
+    return $this->redirectToRoute('admin_employees');
 }
 
 
@@ -234,8 +227,7 @@ public function planning(
         'startDate' => $data['startDate'],
         'endDate' => $data['endDate'],
         'shiftsByDate' => $data['shiftsByDate'],
-        'agents' => $data['agents'],
-        'sites' => $data['sites'],
+        'employees' => $data['employees'],
     ]);
 }
 
@@ -280,25 +272,19 @@ public function planningDay(
 public function newShift(
     Request $request,
     ShiftCreatorService $shiftCreator,
-    AgentRepository $agentRepo,
-    SiteRepository $siteRepo
+    EmployeeRepository $employeeRepo
 ): Response {
     $shift = new Shift();
 
     $form = $this->createFormBuilder($shift)
-        ->add('agent', EntityType::class, [
-            'class' => Agent::class,
-            'choice_label' => fn($agent) => $agent->getFirstName().' '.$agent->getLastName(),
-            'label' => 'Agent',
+        ->add('employee', EntityType::class, [
+            'class' => Employee::class,
+            'choice_label' => fn($employee) => $employee->getFirstName().' '.$employee->getLastName(),
+            'label' => 'Employé',
             'query_builder' => fn($repo) =>
                 $repo->createQueryBuilder('a')
                      ->where("a.status = 'ACTIF'")
                      ->orderBy('a.lastName', 'ASC'),
-        ])
-        ->add('site', EntityType::class, [
-            'class' => Site::class,
-            'choice_label' => 'name',
-            'label' => 'Site',
         ])
         ->add('shiftDate', null, [
             'widget' => 'single_text',
@@ -359,19 +345,14 @@ public function editShift(
     }
 
     $form = $this->createFormBuilder($shift)
-        ->add('agent', EntityType::class, [
-            'class' => Agent::class,
-            'choice_label' => fn($agent) => $agent->getFirstName().' '.$agent->getLastName(),
-            'label' => 'Agent',
+        ->add('employee', EntityType::class, [
+            'class' => Employee::class,
+            'choice_label' => fn($employee) => $employee->getFirstName().' '.$employee->getLastName(),
+            'label' => 'Employé',
             'query_builder' => fn($repo) =>
                 $repo->createQueryBuilder('a')
                      ->where("a.status = 'ACTIF'")
                      ->orderBy('a.lastName', 'ASC'),
-        ])
-        ->add('site', EntityType::class, [
-            'class' => Site::class,
-            'choice_label' => 'name',
-            'label' => 'Site',
         ])
         ->add('shiftDate', null, [
             'widget' => 'single_text',
@@ -442,109 +423,6 @@ public function deleteShift(
 }
 
 
-    // ==================== SITES ====================
-
-    #[Route('/sites', name: 'admin_sites')]
-public function sites(SiteStatsService $siteStatsService): Response
-{
-    return $this->render('admin/sites/sites.html.twig', [
-        'sites' => $siteStatsService->getSitesWithStats(),
-    ]);
-}
-
-#[Route('/sites/new', name: 'admin_site_new')]
-public function newSite(
-    Request $request,
-    SiteCreatorService $siteCreatorService
-): Response {
-    $site = new Site();
-
-    $form = $this->createFormBuilder($site)
-        ->add('name', TextType::class, ['label' => 'Nom du site'])
-        ->add('address', TextType::class, ['label' => 'Adresse', 'required' => false])
-        ->add('city', TextType::class, ['label' => 'Ville', 'required' => false])
-        ->add('contactName', TextType::class, ['label' => 'Nom du contact', 'required' => false])
-        ->add('contactPhone', TextType::class, ['label' => 'Téléphone contact', 'required' => false])
-        ->getForm();
-
-    $form->handleRequest($request);
-
-    if ($form->isSubmitted() && $form->isValid()) {
-        $siteCreatorService->create($site);
-
-        $this->addFlash('success', 'Site créé avec succès !');
-        return $this->redirectToRoute('admin_sites');
-    }
-
-    return $this->render('admin/sites/site_new.html.twig', [
-        'form' => $form->createView(),
-    ]);
-}
-
-
-   
-
-#[Route('/sites/{id}/edit', name: 'admin_site_edit')]
-public function editSite(
-    Request $request,
-    SiteRepository $siteRepo,
-    SiteUpdaterService $siteUpdaterService,
-    int $id
-): Response {
-    $site = $siteRepo->find($id);
-
-    if (!$site) {
-        throw $this->createNotFoundException("Site non trouvé");
-    }
-
-    $form = $this->createFormBuilder($site)
-        ->add('name', TextType::class, ['label' => 'Nom du site'])
-        ->add('address', TextType::class, ['label' => 'Adresse', 'required' => false])
-        ->add('city', TextType::class, ['label' => 'Ville', 'required' => false])
-        ->add('contactName', TextType::class, ['label' => 'Nom du contact', 'required' => false])
-        ->add('contactPhone', TextType::class, ['label' => 'Téléphone contact', 'required' => false])
-        ->getForm();
-
-    $form->handleRequest($request);
-
-    if ($form->isSubmitted() && $form->isValid()) {
-        $siteUpdaterService->update($site);
-
-        $this->addFlash('success', 'Site modifié avec succès !');
-        return $this->redirectToRoute('admin_sites');
-    }
-
-    return $this->render('admin/sites/site_edit.html.twig', [
-        'form' => $form->createView(),
-        'site' => $site,
-    ]);
-}
-
-
-    
-
-#[Route('/sites/{id}/delete', name: 'admin_site_delete', methods: ['POST'])]
-public function deleteSite(
-    Request $request,
-    SiteRepository $siteRepo,
-    SiteDeleterService $siteDeleterService,
-    int $id
-): Response {
-    $site = $siteRepo->find($id);
-
-    if (!$site) {
-        throw $this->createNotFoundException("Site non trouvé");
-    }
-
-    if ($this->isCsrfTokenValid('delete' . $site->getId(), $request->request->get('_token'))) {
-        $siteDeleterService->delete($site);
-        $this->addFlash('success', 'Site supprimé avec succès !');
-    }
-
-    return $this->redirectToRoute('admin_sites');
-}
-
-
     // ==================== PAIEMENTS ====================
 
 
@@ -553,21 +431,21 @@ public function deleteSite(
 public function payments(
     Request $request,
     PaymentReportService $paymentReportService,
-    AgentRepository $agentRepo
+    EmployeeRepository $employeeRepo
 ): Response {
     $period = $request->query->get('period', date('Y-m'));
-    $agentId = $request->query->get('agent');
+    $employeeId = $request->query->get('employee');
 
     $report = $paymentReportService->getPaymentsReport(
         $period,
-        $agentId ? (int) $agentId : null
+        $employeeId ? (int) $employeeId : null
     );
 
     return $this->render('admin/payments/payments.html.twig', [
         'payments' => $report['payments'],
-        'agents' => $agentRepo->findAll(),
+        'employees' => $employeeRepo->findAll(),
         'currentPeriod' => $period,
-        'currentAgent' => $agentId,
+        'currentEmployee' => $employeeId,
         'stats' => $report['stats'],
     ]);
 }
@@ -613,23 +491,23 @@ public function markPaymentPaid(
 }
 
     #[Route('/payments/{id}/update', name: 'admin_payment_update', methods: ['POST'])]
-    public function updatePayment(Request $request, Payment $payment, AgentRepository $agentRepo, EntityManagerInterface $em): Response
+    public function updatePayment(Request $request, Payment $payment, EmployeeRepository $employeeRepo, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('payment_edit' . $payment->getId(), $request->request->get('_token'))) {
             $this->addFlash('error', 'Token CSRF invalide.');
             return $this->redirectToRoute('app_payment_edit', ['id' => $payment->getId()]);
         }
 
-        $agentId = $request->request->get('agent_id');
+        $employeeId = $request->request->get('employee_id');
         $period = $request->request->get('period');
         $hoursDay = $request->request->get('hours_day');
         $hoursNight = $request->request->get('hours_night');
         $amount = $request->request->get('amount');
         $paymentDate = $request->request->get('payment_date');
 
-        $agent = $agentRepo->find($agentId);
-        if ($agent) {
-            $payment->setAgent($agent);
+        $employee = $employeeRepo->find($employeeId);
+        if ($employee) {
+            $payment->setEmployee($employee);
         }
 
         $payment->setPeriod($period);
@@ -701,8 +579,7 @@ public function deleteUser(
 
 #[Route('/reports', name: 'admin_reports')]
 public function reports(
-    AgentRepository $agentRepo,
-    SiteRepository $siteRepo,
+    EmployeeRepository $agentRepo,
     ReportStatsService $reportStatsService
 ): Response {
     $currentMonth = date('Y-m');
@@ -714,8 +591,7 @@ public function reports(
     return $this->render('admin/reports/reports.html.twig', [
         'currentMonth' => $currentMonth,
         'stats' => $stats,
-        'agents' => $agentRepo->findAll(),
-        'sites' => $siteRepo->findAll(),
+        'employees' => $agentRepo->findAll(),
     ]);
 }
 
@@ -727,13 +603,13 @@ public function exportHoursCsv(
     $period = $request->query->get('period', date('Y-m'));
 
     $rows = [];
-    $rows[] = ['Agent', 'Heures Jour', 'Heures Nuit', 'Total Heures', 'Taux Horaire', 'Montant Estimé'];
+    $rows[] = ['Employé', 'Heures Jour', 'Heures Nuit', 'Total Heures', 'Taux Horaire', 'Montant Estimé'];
 
     $data = $hoursReportService->getMonthlyHours($period);
 
     foreach ($data as $item) {
         $rows[] = [
-            $item['agent']->getFirstName() . ' ' . $item['agent']->getLastName(),
+            $item['employee']->getFirstName() . ' ' . $item['employee']->getLastName(),
             number_format($item['hours_day'], 2),
             number_format($item['hours_night'], 2),
             number_format($item['total_hours'], 2),
@@ -760,14 +636,14 @@ public function exportPaymentsCsv(
     $periodTo = $request->query->get('to', date('Y-m'));
 
     $rows = [];
-    $rows[] = ['Période', 'Agent', 'Heures Jour', 'Heures Nuit', 'Total Heures', 'Montant', 'Date Paiement', 'Statut'];
+    $rows[] = ['Période', 'Employé', 'Heures Jour', 'Heures Nuit', 'Total Heures', 'Montant', 'Date Paiement', 'Statut'];
 
     $data = $paymentsReportService->getPaymentsBetween($periodFrom, $periodTo);
 
     foreach ($data as $item) {
         $rows[] = [
             $item['period'],
-            $item['agent']->getFirstName() . ' ' . $item['agent']->getLastName(),
+            $item['employee']->getFirstName() . ' ' . $item['employee']->getLastName(),
             number_format($item['hours_day'], 2),
             number_format($item['hours_night'], 2),
             number_format($item['total_hours'], 2),
@@ -790,106 +666,22 @@ public function exportPaymentsCsv(
 }
 
 
-#[Route('/reports/agent/{id}', name: 'admin_report_agent')]
-public function agentReport(
-    Agent $agent,
+#[Route('/reports/employee/{id}', name: 'admin_report_employee')]
+public function employeeReport(
+    Employee $employee,
     Request $request,
-    AgentReportService $agentReportService
+    EmployeeReportService $employeeReportService
 ): Response {
     $period = $request->query->get('period', date('Y-m'));
 
-    $report = $agentReportService->getMonthlyReport($agent, $period);
+    $report = $employeeReportService->getMonthlyReport($employee, $period);
 
-    return $this->render('admin/reports/report_agent.html.twig', [
-        'agent' => $agent,
+    return $this->render('admin/reports/report_employee.html.twig', [
+        'employee' => $employee,
         'period' => $period,
         'shifts' => $report['shifts'],
         'stats' => $report['stats'],
         'payment' => $report['payment'],
-    ]);
-}
-
-
-#[Route('/reports/sites', name: 'admin_report_sites')]
-public function sitesReport(
-    Request $request,
-    SiteReportService $siteReportService
-): Response {
-    $period = $request->query->get('period', date('Y-m'));
-    $siteId = $request->query->get('site');
-
-    $sitesData = $siteReportService->getMonthlyReport(
-        $period,
-        $siteId ? (int) $siteId : null
-    );
-
-    return $this->render('admin/reports/report_sites.html.twig', [
-        'period' => $period,
-        'sitesData' => $sitesData,
-        'siteId' => $siteId,
-    ]);
-}
-
-
-#[Route('/reports/site/{id}/details', name: 'admin_report_site_details')]
-public function siteDetails(
-    Site $site,
-    Request $request,
-    SiteDetailsReportService $siteDetailsReportService
-): Response {
-    $period = $request->query->get('period', date('Y-m'));
-
-    $agentsData = $siteDetailsReportService->getSiteDetails(
-        $site,
-        $period
-    );
-
-    return $this->render('admin/reports/report_site_details.html.twig', [
-        'site' => $site,
-        'period' => $period,
-        'agentsData' => $agentsData,
-    ]);
-}
-
-#[Route('/reports/site/{id}/facture', name: 'admin_report_site_facture')]
-public function generateSiteInvoice(
-    Site $site,
-    Request $request,
-    SiteInvoiceReportService $invoiceService,
-    PdfService $pdfService
-): Response {
-    $period = $request->query->get('period', date('Y-m'));
-
-    $invoiceData = $invoiceService->buildInvoiceData($site, $period);
-    $periodLabel = $invoiceService->buildPeriodLabel($period);
-
-    // Taux horaires (plus tard : config ou DB)
-    $hourlyRateDay = 15.00;
-    $hourlyRateNight = 18.00;
-
-    $invoiceNumber = 'FAC-' . $site->getId() . '-' . str_replace('-', '', $period);
-
-    $pdfContent = $pdfService->generatePdf(
-        'admin/reports/facture_site.html.twig',
-        [
-            'site' => $site,
-            'period' => $period,
-            'periodLabel' => $periodLabel,
-            'invoiceNumber' => $invoiceNumber,
-            'invoiceDate' => new \DateTime(),
-            'hourlyRateDay' => $hourlyRateDay,
-            'hourlyRateNight' => $hourlyRateNight,
-            ...$invoiceData,
-        ]
-    );
-
-    $filename = 'Facture_' .
-        preg_replace('/[^a-zA-Z0-9]/', '_', $site->getName()) .
-        '_' . $period . '.pdf';
-
-    return new Response($pdfContent, 200, [
-        'Content-Type' => 'application/pdf',
-        'Content-Disposition' => 'inline; filename="' . $filename . '"',
     ]);
 }
 

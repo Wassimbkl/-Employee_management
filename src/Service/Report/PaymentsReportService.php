@@ -14,7 +14,7 @@ class PaymentsReportService
     public function getPaymentsBetween(string $from, string $to): array
     {
         $payments = $this->paymentRepo->createQueryBuilder('p')
-            ->leftJoin('p.agent', 'a')
+            ->leftJoin('p.employee', 'a')
             ->addSelect('a')
             ->where('p.period >= :from')
             ->andWhere('p.period <= :to')
@@ -33,7 +33,7 @@ class PaymentsReportService
 
             $data[] = [
                 'period' => $payment->getPeriod(),
-                'agent' => $payment->getAgent(),
+                'employee' => $payment->getEmployee(),
                 'hours_day' => $hoursDay,
                 'hours_night' => $hoursNight,
                 'total_hours' => $hoursDay + $hoursNight,

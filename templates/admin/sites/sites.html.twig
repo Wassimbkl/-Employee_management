@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Sites - Phoenix Security{% endblock %}
+{% block title %}Sites - Entreprise{% endblock %}
 
 {% block page_title %}Gestion des Sites{% endblock %}
 {% block page_subtitle %}{{ sites|length }} sites enregistrés{% endblock %}
@@ -72,10 +72,10 @@
                     
                     <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                         <span class="badge bg-primary bg-opacity-10 text-primary">
-                            <i class="bi bi-people me-1"></i>{{ item.agentCount }} agent(s)
+                            <i class="bi bi-people me-1"></i>{{ item.agentCount }} employé(s)
                         </span>
-                        <a href="{{ path('admin_agents') }}?site={{ site.id }}" class="btn btn-sm btn-outline-primary">
-                            Voir les agents
+                        <a href="{{ path('admin_employees') }}?site={{ site.id }}" class="btn btn-sm btn-outline-primary">
+                            Voir les employés
                         </a>
                     </div>
                 </div>
@@ -109,7 +109,7 @@
             </div>
             <div class="modal-body">
                 <p>Êtes-vous sûr de vouloir supprimer ce site ?</p>
-                <p class="text-muted small">Les agents associés devront être réassignés.</p>
+                <p class="text-muted small">Les employés associés devront être réassignés.</p>
             </div>
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>

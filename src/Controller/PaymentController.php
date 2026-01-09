@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Payment;
 use App\Form\PaymentType;
-use App\Repository\AgentRepository;
+use App\Repository\EmployeeRepository;
 use App\Repository\PaymentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -50,7 +50,7 @@ class PaymentController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_payment_edit', methods: ['GET'])]
-    public function edit(Payment $payment, AgentRepository $agentRepo): Response
+    public function edit(Payment $payment, EmployeeRepository $agentRepo): Response
     {
         return $this->render('admin/payments/payment_edit.html.twig', [
             'payment' => $payment,

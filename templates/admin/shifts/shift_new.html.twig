@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Nouveau shift - Phoenix Security{% endblock %}
+{% block title %}Nouveau shift - Entreprise{% endblock %}
 
 {% block page_title %}Nouveau shift{% endblock %}
 {% block page_subtitle %}Planifier une mission{% endblock %}
@@ -29,15 +29,9 @@
                 
                 <div class="row g-4">
                     <div class="col-md-6">
-                        <label class="form-label required">Agent</label>
-                        {{ form_widget(form.agent, {'attr': {'class': 'form-select'}}) }}
-                        {{ form_errors(form.agent) }}
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label class="form-label required">Site</label>
-                        {{ form_widget(form.site, {'attr': {'class': 'form-select'}}) }}
-                        {{ form_errors(form.site) }}
+                        <label class="form-label required">Employé</label>
+                        {{ form_widget(form.employee, {'attr': {'class': 'form-select'}}) }}
+                        {{ form_errors(form.employee) }}
                     </div>
                     
                     <div class="col-md-4">

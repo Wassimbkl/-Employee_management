@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Paiements - Phoenix Security{% endblock %}
+{% block title %}Paiements - Entreprise{% endblock %}
 
 {% block page_title %}Gestion des Paiements{% endblock %}
 {% block page_subtitle %}Calcul et suivi des salaires{% endblock %}
@@ -58,12 +58,12 @@
                 <input type="month" id="periodFilter" class="form-control" value="{{ currentPeriod }}">
             </div>
             <div class="col-12 col-md-3">
-                <label class="form-label small text-muted">Agent</label>
-                <select id="agentFilter" class="form-select">
-                    <option value="">Tous les agents</option>
-                    {% for agent in agents %}
-                        <option value="{{ agent.id }}" {{ currentAgent == agent.id ? 'selected' : '' }}>
-                            {{ agent.firstName }} {{ agent.lastName }}
+                <label class="form-label small text-muted">Employé</label>
+                <select id="employeeFilter" class="form-select">
+                    <option value="">Tous les employés</option>
+                    {% for employee in employees %}
+                        <option value="{{ employee.id }}" {{ currentEmployee == employee.id ? 'selected' : '' }}>
+                            {{ employee.firstName }} {{ employee.lastName }}
                         </option>
                     {% endfor %}
                 </select>
@@ -92,11 +92,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // Filtrer
     document.getElementById('filterBtn').addEventListener('click', function() {
         const period = document.getElementById('periodFilter').value;
-        const agent = document.getElementById('agentFilter').value;
+        const employee = document.getElementById('employeeFilter').value;
         
         let url = '{{ path('admin_payments') }}?';
         if (period) url += 'period=' + period + '&';
-        if (agent) url += 'agent=' + agent;
+        if (employee) url += 'employee=' + employee;
         
         window.location.href = url;
     });
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <table class="table table-modern mb-0">
                 <thead>
                     <tr>
-                        <th>Agent</th>
+                        <th>employee</th>
                         <th>Période</th>
                         <th>Heures Jour</th>
                         <th>Heures Nuit</th>
@@ -140,11 +140,11 @@ document.addEventListener('DOMContentLoaded', function() {
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="avatar" style="background: var(--phoenix-primary); color: white;">
-                                        {{ payment.agent.firstName|first }}{{ payment.agent.lastName|first }}
+                                        {{ payment.employee.firstName|first }}{{ payment.employee.lastName|first }}
                                     </div>
                                     <div>
-                                        <div class="fw-medium">{{ payment.agent.firstName }} {{ payment.agent.lastName }}</div>
-                                        <small class="text-muted">{{ payment.agent.hourlyRate }}€/h</small>
+                                        <div class="fw-medium">{{ payment.employee.firstName }} {{ payment.employee.lastName }}</div>
+                                        <small class="text-muted">{{ payment.employee.hourlyRate }}€/h</small>
                                     </div>
                                 </div>
                             </td>
@@ -212,10 +212,10 @@ document.addEventListener('DOMContentLoaded', function() {
     <div class="card-body">
         <h6><i class="bi bi-info-circle text-info me-2"></i>Comment sont calculés les paiements ?</h6>
         <ul class="mb-0 small text-muted">
-            <li>Les heures de <strong>jour</strong> sont comptabilisées au taux horaire normal de l'agent</li>
+            <li>Les heures de <strong>jour</strong> sont comptabilisées au taux horaire normal de l'employee</li>
             <li>Les heures de <strong>nuit</strong> bénéficient d'une majoration de <strong>25%</strong></li>
             <li>Seuls les shifts avec le statut <strong>"Effectué"</strong> sont pris en compte</li>
-            <li>La génération recalcule les montants pour tous les agents actifs de la période</li>
+            <li>La génération recalcule les montants pour tous les employees actifs de la période</li>
         </ul>
     </div>
 </div>

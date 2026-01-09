@@ -2,13 +2,13 @@
 
 namespace App\Service\Report;
 
-use App\Repository\AgentRepository;
+use App\Repository\EmployeeRepository;
 use App\Repository\ShiftRepository;
 
 class HoursReportService
 {
     public function __construct(
-        private AgentRepository $agentRepo,
+        private EmployeeRepository $agentRepo,
         private ShiftRepository $shiftRepo
     ) {
     }
@@ -23,10 +23,10 @@ class HoursReportService
 
         foreach ($agents as $agent) {
             $shifts = $this->shiftRepo->createQueryBuilder('s')
-                ->where('s.agent = :agent')
+                ->where('s.employee = :employee')
                 ->andWhere('s.shiftDate BETWEEN :start AND :end')
                 ->andWhere('s.status = :status')
-                ->setParameter('agent', $agent)
+                ->setParameter('employee', $agent)
                 ->setParameter('start', $startDate)
                 ->setParameter('end', $endDate)
                 ->setParameter('status', 'EFFECTUE')
@@ -54,7 +54,7 @@ class HoursReportService
             $hourlyRate = (float) $agent->getHourlyRate();
 
             $data[] = [
-                'agent' => $agent,
+                'employee' => $agent,
                 'hours_day' => $hoursDay,
                 'hours_night' => $hoursNight,
                 'total_hours' => $hoursDay + $hoursNight,

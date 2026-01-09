@@ -1,9 +1,9 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Modifier {{ agent.firstName }} {{ agent.lastName }} - Phoenix Security{% endblock %}
+{% block title %}Modifier {{ employee.firstName }} {{ employee.lastName }} - Entreprise{% endblock %}
 
-{% block page_title %}Modifier l'agent{% endblock %}
-{% block page_subtitle %}{{ agent.firstName }} {{ agent.lastName }}{% endblock %}
+{% block page_title %}Modifier l'employé{% endblock %}
+{% block page_subtitle %}{{ employee.firstName }} {{ employee.lastName }}{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -14,7 +14,7 @@
                     <i class="bi bi-pencil text-primary me-2"></i>
                     Informations de l'agent
                 </span>
-                <span class="badge-status {{ agent.status|lower }}">{{ agent.status }}</span>
+                <span class="badge-status {{ employee.status|lower }}">{{ employee.status }}</span>
             </div>
             <div class="card-body">
                 {{ form_start(form, {'attr': {'class': 'row g-3'}}) }}
@@ -51,12 +51,12 @@
                                 <button type="submit" class="btn btn-phoenix">
                                     <i class="bi bi-check-lg me-2"></i>Enregistrer
                                 </button>
-                                <a href="{{ path('admin_agents') }}" class="btn btn-light">
+                                <a href="{{ path('admin_employees') }}" class="btn btn-light">
                                     <i class="bi bi-x-lg me-2"></i>Annuler
                                 </a>
                             </div>
                             <button type="button" class="btn btn-outline-danger"
-                                    onclick="confirmDelete({{ agent.id }}, '{{ csrf_token('delete' ~ agent.id) }}')">
+                                    onclick="confirmDelete({{ employee.id }}, '{{ csrf_token('delete' ~ employee.id) }}')">
                                 <i class="bi bi-trash me-2"></i>Supprimer
                             </button>
                         </div>
@@ -71,15 +71,15 @@
                 <div class="row text-center">
                     <div class="col-4">
                         <div class="text-muted small">Date d'embauche</div>
-                        <strong>{{ agent.hireDate ? agent.hireDate|date('d/m/Y') : 'N/A' }}</strong>
+                        <strong>{{ employee.hireDate ? employee.hireDate|date('d/m/Y') : 'N/A' }}</strong>
                     </div>
                     <div class="col-4">
                         <div class="text-muted small">Shifts effectués</div>
-                        <strong>{{ agent.shifts|length }}</strong>
+                        <strong>{{ employee.shifts|length }}</strong>
                     </div>
                     <div class="col-4">
                         <div class="text-muted small">Paiements</div>
-                        <strong>{{ agent.payments|length }}</strong>
+                        <strong>{{ employee.payments|length }}</strong>
                     </div>
                 </div>
             </div>
@@ -99,13 +99,13 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>Êtes-vous sûr de vouloir supprimer <strong>{{ agent.firstName }} {{ agent.lastName }}</strong> ?</p>
+                <p>Êetes-vous sûr de vouloir supprimer <strong>{{ employee.firstName }} {{ employee.lastName }}</strong> ?</p>
                 <p class="text-muted small">Cette action est irréversible.</p>
             </div>
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                <form id="deleteForm" method="post" action="{{ path('admin_agent_delete', {id: agent.id}) }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ agent.id) }}">
+                <form id="deleteForm" method="post" action="{{ path('admin_employee_delete', {id: employee.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ employee.id) }}">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-trash me-1"></i>Supprimer
                     </button>

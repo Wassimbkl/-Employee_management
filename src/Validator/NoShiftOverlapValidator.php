@@ -25,15 +25,15 @@ class NoShiftOverlapValidator extends ConstraintValidator
         }
 
         // Vérifier que toutes les données nécessaires sont présentes
-        if (!$value->getAgent() || !$value->getShiftDate() || !$value->getStartTime() || !$value->getEndTime()) {
+        if (!$value->getEmployee() || !$value->getShiftDate() || !$value->getStartTime() || !$value->getEndTime()) {
             return;
         }
 
         // Récupérer tous les shifts de l'agent pour ce jour
         $existingShifts = $this->shiftRepository->createQueryBuilder('s')
-            ->where('s.agent = :agent')
+            ->where('s.employee = :employee')
             ->andWhere('s.shiftDate = :date')
-            ->setParameter('agent', $value->getAgent())
+            ->setParameter('employee', $value->getEmployee())
             ->setParameter('date', $value->getShiftDate())
             ->getQuery()
             ->getResult();
@@ -57,7 +57,7 @@ class NoShiftOverlapValidator extends ConstraintValidator
             // - Le nouveau shift englobe complètement un shift existant
             if ($this->timesOverlap($newStart, $newEnd, $existingStart, $existingEnd)) {
                 $this->context->buildViolation($constraint->message)
-                    ->setParameter('{{ agent }}', $value->getAgent()->getFirstName() . ' ' . $value->getAgent()->getLastName())
+                    ->setParameter('{{ employee }}', $value->getEmployee()->getFirstName() . ' ' . $value->getEmployee()->getLastName())
                     ->setParameter('{{ date }}', $value->getShiftDate()->format('d/m/Y'))
                     ->setParameter('{{ start }}', $existingStart->format('H:i'))
                     ->setParameter('{{ end }}', $existingEnd->format('H:i'))

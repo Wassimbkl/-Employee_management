@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Utilisateurs - Phoenix Security{% endblock %}
+{% block title %}Utilisateurs - Entreprise{% endblock %}
 
 {% block page_title %}Gestion des Utilisateurs{% endblock %}
 {% block page_subtitle %}{{ users|length }} utilisateurs enregistrés{% endblock %}
@@ -38,8 +38,8 @@
         <div class="stat-card">
             <div class="d-flex justify-content-between align-items-start">
                 <div>
-                    <div class="stat-card-value">{{ users|filter(user => user.role == 'AGENT')|length }}</div>
-                    <div class="stat-card-label">Agents</div>
+                    <div class="stat-card-value">{{ users|filter(user => user.role == 'EMPLOYEE')|length }}</div>
+                    <div class="stat-card-label">Employés</div>
                 </div>
                 <div class="stat-card-icon info">
                     <i class="bi bi-person-badge"></i>
@@ -55,7 +55,7 @@
         <i class="bi bi-search"></i>
         <input type="text" class="form-control" placeholder="Rechercher un utilisateur..." id="searchUser">
     </div>
-    <a href="{{ path('app_agent_new') }}" class="btn btn-phoenix">
+    <a href="{{ path('app_employee_new') }}" class="btn btn-phoenix">
         <i class="bi bi-plus-lg me-2"></i>Nouvel utilisateur
     </a>
 </div>
@@ -99,7 +99,7 @@
                                     </span>
                                 {% else %}
                                     <span class="badge bg-primary bg-opacity-10 text-primary">
-                                        <i class="bi bi-person me-1"></i>Agent
+                                        <i class="bi bi-person me-1"></i>Employé
                                     </span>
                                 {% endif %}
                             </td>
@@ -138,7 +138,7 @@
                                                     <div class="mb-3">
                                                         <label class="form-label">Rôle</label>
                                                         <select name="role" class="form-select">
-                                                            <option value="AGENT" {{ user.role == 'AGENT' ? 'selected' : '' }}>Agent</option>
+                                                            <option value="EMPLOYEE" {{ user.role == 'EMPLOYEE' ? 'selected' : '' }}>Employé</option>
                                                             <option value="ADMIN" {{ user.role == 'ADMIN' ? 'selected' : '' }}>Administrateur</option>
                                                         </select>
                                                     </div>
@@ -212,9 +212,9 @@
         <h6><i class="bi bi-info-circle text-info me-2"></i>À propos des utilisateurs</h6>
         <ul class="mb-0 small text-muted">
             <li>Les <strong>Administrateurs</strong> ont accès à toutes les fonctionnalités de gestion</li>
-            <li>Les <strong>Agents</strong> peuvent uniquement consulter leur propre planning et paiements</li>
-            <li>Un compte agent est automatiquement créé lors de l'ajout d'un nouvel agent</li>
-            <li>Le mot de passe par défaut est <code>0000</code> - l'agent devra le changer</li>
+            <li>Les <strong>Employés</strong> peuvent uniquement consulter leur propre planning et paiements</li>
+            <li>Un compte employé est automatiquement créé lors de l'ajout d'un nouvel employé</li>
+            <li>Le mot de passe par défaut est <code>0000</code> - l'employé devra le changer</li>
         </ul>
     </div>
 </div>

@@ -53,8 +53,8 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
             if ($role === 'ADMIN') {
                 return new RedirectResponse($this->urlGenerator->generate('admin_dashboard'));
             }
-            if ($role === 'AGENT') {
-                return new RedirectResponse($this->urlGenerator->generate('agent_dashboard'));
+            if ($role === 'EMPLOYEE') {
+                return new RedirectResponse($this->urlGenerator->generate('employee_dashboard'));
             }
         }
 

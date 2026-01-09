@@ -27,14 +27,14 @@ class LoginFixture extends Fixture
         );
         $manager->persist($admin);
 
-        // Agent
-        $agent = new User();
-        $agent->setEmail('agent@example.com');
-        $agent->setRole('AGENT');
-        $agent->setPassword(
-            $this->passwordHasher->hashPassword($agent, 'agent123')
+        // Employee
+        $employee = new User();
+        $employee->setEmail('employee@example.com');
+        $employee->setRole('EMPLOYEE');
+        $employee->setPassword(
+            $this->passwordHasher->hashPassword($employee, 'employee123')
         );
-        $manager->persist($agent);
+        $manager->persist($employee);
 
         $manager->flush();
     }

@@ -17,8 +17,7 @@ class ShiftType extends AbstractType
             ->add('endTime')
             ->add('type')
             ->add('status')
-            ->add('agent')
-            ->add('site')
+            ->add('employee')
         ;
     }
 

@@ -49,7 +49,7 @@ class PaymentControllerTest extends WebTestCase
             'payment[totalHoursNight]' => 'Testing',
             'payment[totalAmount]' => 'Testing',
             'payment[paymentDate]' => 'Testing',
-            'payment[agent]' => 'Testing',
+            'payment[employee]' => 'Testing',
         ]);
 
         self::assertResponseRedirects('/payment/');
@@ -66,7 +66,7 @@ class PaymentControllerTest extends WebTestCase
         $fixture->setTotalHoursNight('My Title');
         $fixture->setTotalAmount('My Title');
         $fixture->setPaymentDate('My Title');
-        $fixture->setAgent('My Title');
+        $fixture->setEmployee('My Title');
 
         $this->repository->add($fixture, true);
 
@@ -87,7 +87,7 @@ class PaymentControllerTest extends WebTestCase
         $fixture->setTotalHoursNight('My Title');
         $fixture->setTotalAmount('My Title');
         $fixture->setPaymentDate('My Title');
-        $fixture->setAgent('My Title');
+        $fixture->setEmployee('My Title');
 
         $this->repository->add($fixture, true);
 
@@ -99,7 +99,7 @@ class PaymentControllerTest extends WebTestCase
             'payment[totalHoursNight]' => 'Something New',
             'payment[totalAmount]' => 'Something New',
             'payment[paymentDate]' => 'Something New',
-            'payment[agent]' => 'Something New',
+            'payment[employee]' => 'Something New',
         ]);
 
         self::assertResponseRedirects('/payment/');
@@ -111,7 +111,7 @@ class PaymentControllerTest extends WebTestCase
         self::assertSame('Something New', $fixture[0]->getTotalHoursNight());
         self::assertSame('Something New', $fixture[0]->getTotalAmount());
         self::assertSame('Something New', $fixture[0]->getPaymentDate());
-        self::assertSame('Something New', $fixture[0]->getAgent());
+        self::assertSame('Something New', $fixture[0]->getEmployee());
     }
 
     public function testRemove(): void
@@ -126,7 +126,7 @@ class PaymentControllerTest extends WebTestCase
         $fixture->setTotalHoursNight('My Title');
         $fixture->setTotalAmount('My Title');
         $fixture->setPaymentDate('My Title');
-        $fixture->setAgent('My Title');
+        $fixture->setEmployee('My Title');
 
         $this->repository->add($fixture, true);
 

@@ -14,7 +14,7 @@ class PaymentReportService
     public function getPaymentsReport(?string $period, ?int $agentId): array
     {
         $qb = $this->paymentRepo->createQueryBuilder('p')
-            ->leftJoin('p.agent', 'a');
+            ->leftJoin('p.employee', 'a');
 
         if ($period) {
             $qb->andWhere('p.period = :period')

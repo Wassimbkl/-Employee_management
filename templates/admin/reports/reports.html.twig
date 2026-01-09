@@ -1,6 +1,6 @@
 {% extends 'admin/layout.html.twig' %}
 
-{% block title %}Rapports - Phoenix Security{% endblock %}
+{% block title %}Rapports - Entreprise{% endblock %}
 
 {% block page_title %}Rapports{% endblock %}
 {% block page_subtitle %}Statistiques et exports{% endblock %}
@@ -58,7 +58,7 @@
                 Rapport mensuel des heures
             </div>
             <div class="card-body">
-                <p class="text-muted">Génère un rapport CSV des heures travaillées par agent pour un mois donné.</p>
+                <p class="text-muted">Génère un rapport CSV des heures travaillées par employé pour un mois donné.</p>
                 
                 <form action="{{ path('admin_report_hours_csv') }}" method="get" class="row g-3">
                     <div class="col-12">
@@ -107,27 +107,27 @@
         <div class="card h-100">
             <div class="card-header">
                 <i class="bi bi-person-badge text-info me-2"></i>
-                Fiche agent individuelle
+                Fiche employé individuelle
             </div>
             <div class="card-body">
-                <p class="text-muted">Génère une fiche récapitulative pour un agent spécifique.</p>
+                <p class="text-muted">Génère une fiche récapitulative pour un employé spécifique.</p>
                 
-                <form id="agentReportForm" class="row g-3">
+                <form id="employeeReportForm" class="row g-3">
                     <div class="col-12">
-                        <label class="form-label">Agent</label>
-                        <select id="agentSelect" class="form-select" required>
-                            <option value="">Sélectionner un agent</option>
-                            {% for agent in agents %}
-                                <option value="{{ agent.id }}">{{ agent.firstName }} {{ agent.lastName }}</option>
+                        <label class="form-label">Employé</label>
+                        <select id="employeeSelect" class="form-select" required>
+                            <option value="">Sélectionner un employé</option>
+                            {% for employee in employees %}
+                                <option value="{{ employee.id }}">{{ employee.firstName }} {{ employee.lastName }}</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div class="col-12">
                         <label class="form-label">Période</label>
-                        <input type="month" id="agentPeriod" class="form-control" value="{{ currentMonth }}">
+                        <input type="month" id="employeePeriod" class="form-control" value="{{ currentMonth }}">
                     </div>
                     <div class="col-12">
-                        <button type="button" id="viewAgentReport" class="btn btn-info w-100 text-white">
+                        <button type="button" id="viewEmployeeReport" class="btn btn-info w-100 text-white">
                             <i class="bi bi-eye me-2"></i>Voir la fiche
                         </button>
                     </div>
@@ -142,21 +142,12 @@
                 <i class="bi bi-building text-warning me-2"></i>
                 Rapport par site
             </div>
-            <div class="card-body">
-                <p class="text-muted">Vue d'ensemble des heures et coûts par site de travail.</p>
-                
-                <form action="{{ path('admin_report_sites') }}" method="get" class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label">Période</label>
-                        <input type="month" name="period" class="form-control" value="{{ currentMonth }}">
-                    </div>
+           
                     <div class="col-12">
     <label class="form-label">Site</label>
     <select name="site" class="form-select">
         <option value="">Tous les sites</option>
-        {% for site in sites %}
-            <option value="{{ site.id }}">{{ site.name }}</option>
-        {% endfor %}
+        
     </select>
 </div>
                     <div class="col-12">
@@ -176,7 +167,7 @@
         <h6><i class="bi bi-lightbulb text-warning me-2"></i>Conseils</h6>
         <ul class="mb-0 small text-muted">
             <li>Les fichiers <strong>CSV</strong> s'ouvrent facilement avec Excel, Google Sheets ou LibreOffice</li>
-            <li>Les fiches agents peuvent être <strong>imprimées</strong> directement depuis le navigateur</li>
+            <li>Les fiches employés peuvent être <strong>imprimées</strong> directement depuis le navigateur</li>
             <li>Le rapport par site permet d'analyser les <strong>coûts</strong> par emplacement</li>
             <li>Seuls les shifts avec le statut <strong>"Effectué"</strong> sont comptabilisés dans les calculs</li>
         </ul>
@@ -184,16 +175,16 @@
 </div>
 
 <script>
-document.getElementById('viewAgentReport').addEventListener('click', function() {
-    const agentId = document.getElementById('agentSelect').value;
-    const period = document.getElementById('agentPeriod').value;
+document.getElementById('viewEmployeeReport').addEventListener('click', function() {
+    const employeeId = document.getElementById('employeeSelect').value;
+    const period = document.getElementById('employeePeriod').value;
     
-    if (!agentId) {
-        alert('Veuillez sélectionner un agent');
+    if (!employeeId) {
+        alert('Veuillez sélectionner un employé');
         return;
     }
     
-    window.location.href = '/admin/reports/agent/' + agentId + '?period=' + period;
+    window.location.href = '/admin/reports/employee/' + employeeId + '?period=' + period;
 });
 </script>
 {% endblock %}

@@ -31,7 +31,7 @@
                                 {% for shift in shiftsByDate[dateKey] %}
                                     <a href="{{ path('admin_shift_edit', {id: shift.id}) }}" 
                                        class="calendar-shift {{ shift.type|lower }} mb-2 text-decoration-none" 
-                                       title="{{ shift.agent.firstName }} {{ shift.agent.lastName }}"
+                                       title="{{ shift.employee.firstName }} {{ shift.employee.lastName }}"
                                        data-bs-toggle="tooltip">
                                         <div class="d-flex justify-content-between align-items-center">
                                             <span class="fw-medium">{{ shift.startTime|date('H:i') }}</span>
@@ -39,10 +39,7 @@
                                                 {{ shift.status }}
                                             </span>
                                         </div>
-                                        <div class="small">{{ shift.agent.firstName|first }}. {{ shift.agent.lastName }}</div>
-                                        <div class="small opacity-75">
-                                            <i class="bi bi-geo-alt"></i> {{ shift.site.name }}
-                                        </div>
+                                        <div class="small">{{ shift.employee.firstName|first }}. {{ shift.employee.lastName }}</div>
                                     </a>
                                 {% endfor %}
                             {% else %}
@@ -98,8 +95,8 @@
                     {% for shift in shiftsByDate[dateKey]|slice(0, 3) %}
                         <a href="{{ path('admin_shift_edit', {id: shift.id}) }}" 
                            class="calendar-shift {{ shift.type|lower }} text-decoration-none" 
-                           title="{{ shift.agent.firstName }} {{ shift.agent.lastName }} - {{ shift.startTime|date('H:i') }} à {{ shift.endTime|date('H:i') }}">
-                            {{ shift.startTime|date('H:i') }} {{ shift.agent.firstName|first }}.{{ shift.agent.lastName|first }}
+                           title="{{ shift.employee.firstName }} {{ shift.employee.lastName }} - {{ shift.startTime|date('H:i') }} à {{ shift.endTime|date('H:i') }}">
+                            {{ shift.startTime|date('H:i') }} {{ shift.employee.firstName|first }}.{{ shift.employee.lastName|first }}
                         </a>
                     {% endfor %}
                     {% if shiftsByDate[dateKey]|length > 3 %}

@@ -3,15 +3,13 @@
 namespace App\Service\Planning;
 
 use App\Repository\ShiftRepository;
-use App\Repository\AgentRepository;
-use App\Repository\SiteRepository;
+use App\Repository\EmployeeRepository;
 
 class PlanningService
 {
     public function __construct(
         private ShiftRepository $shiftRepo,
-        private AgentRepository $agentRepo,
-        private SiteRepository $siteRepo
+        private EmployeeRepository $agentRepo
     ) {
     }
 
@@ -47,8 +45,7 @@ class PlanningService
             'startDate' => $startDate,
             'endDate' => $endDate,
             'shiftsByDate' => $shiftsByDate,
-            'agents' => $this->agentRepo->findBy(['status' => 'ACTIF']),
-            'sites' => $this->siteRepo->findAll(),
+            'employees' => $this->agentRepo->findBy(['status' => 'ACTIF']),
         ];
     }
 
@@ -68,7 +65,6 @@ class PlanningService
             'date' => $date,
             'shifts' => $shifts,
             'agents' => $this->agentRepo->findBy(['status' => 'ACTIF']),
-            'sites' => $this->siteRepo->findAll(),
         ];
     }
 }
