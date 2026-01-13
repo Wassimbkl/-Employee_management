@@ -54,7 +54,31 @@
     <div class="col-12 col-lg-6">
         <div class="card h-100">
             <div class="card-header">
-                <i class="bi bi-file-earmark-bar-graph text-primary me-2"></i>
+                <i class="bi bi-building text-primary me-2"></i>
+                Rapport Entreprise
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Vue d'ensemble complète de l'activité de l'entreprise pour un mois donné.</p>
+                
+                <form action="{{ path('admin_report_company') }}" method="get" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Période</label>
+                        <input type="month" name="period" class="form-control" value="{{ currentMonth }}">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-eye me-2"></i>Voir le rapport
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12 col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-file-earmark-bar-graph text-info me-2"></i>
                 Rapport mensuel des heures
             </div>
             <div class="card-body">
@@ -135,30 +159,6 @@
             </div>
         </div>
     </div>
-    
-    <div class="col-12 col-lg-6">
-        <div class="card h-100">
-            <div class="card-header">
-                <i class="bi bi-building text-warning me-2"></i>
-                Rapport par site
-            </div>
-           
-                    <div class="col-12">
-    <label class="form-label">Site</label>
-    <select name="site" class="form-select">
-        <option value="">Tous les sites</option>
-        
-    </select>
-</div>
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-warning w-100">
-                            <i class="bi bi-bar-chart me-2"></i>Voir le rapport
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- Aide -->
@@ -166,9 +166,9 @@
     <div class="card-body">
         <h6><i class="bi bi-lightbulb text-warning me-2"></i>Conseils</h6>
         <ul class="mb-0 small text-muted">
+            <li>Le <strong>rapport entreprise</strong> donne une vue d'ensemble complète avec statistiques financières</li>
             <li>Les fichiers <strong>CSV</strong> s'ouvrent facilement avec Excel, Google Sheets ou LibreOffice</li>
             <li>Les fiches employés peuvent être <strong>imprimées</strong> directement depuis le navigateur</li>
-            <li>Le rapport par site permet d'analyser les <strong>coûts</strong> par emplacement</li>
             <li>Seuls les shifts avec le statut <strong>"Effectué"</strong> sont comptabilisés dans les calculs</li>
         </ul>
     </div>

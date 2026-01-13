@@ -37,10 +37,10 @@ class Employee
     #[ORM\Column(length: 50)]
     private ?string $status = null; // ACTIF, INACTIF
 
-    #[ORM\OneToMany(mappedBy: 'agent', targetEntity: Shift::class, cascade: ['remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'employee', targetEntity: Shift::class, cascade: ['remove'], orphanRemoval: true)]
     private Collection $shifts;
 
-    #[ORM\OneToMany(mappedBy: 'agent', targetEntity: Payment::class, cascade: ['remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'employee', targetEntity: Payment::class, cascade: ['remove'], orphanRemoval: true)]
     private Collection $payments;
 
     public function __construct()

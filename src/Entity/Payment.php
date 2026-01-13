@@ -14,7 +14,7 @@ class Payment
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: Employee::class)]
+    #[ORM\ManyToOne(targetEntity: Employee::class, inversedBy: 'payments')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Employee $employee = null;
 

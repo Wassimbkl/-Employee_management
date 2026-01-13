@@ -40,6 +40,7 @@ use App\Service\Report\ReportStatsService;
 use App\Service\Report\HoursReportService;
 use App\Service\Report\PaymentsReportService;
 use App\Service\Report\EmployeeReportService;
+use App\Service\Report\CompanyReportService;
 
 use App\Service\Report\PdfService;
 
@@ -683,6 +684,48 @@ public function employeeReport(
         'stats' => $report['stats'],
         'payment' => $report['payment'],
     ]);
+}
+
+#[Route('/reports/company', name: 'admin_report_company')]
+public function companyReport(
+    Request $request,
+    CompanyReportService $companyReportService
+): Response {
+    $period = $request->query->get('period', date('Y-m'));
+    $startOfMonth = new \DateTime($period . '-01');
+    $endOfMonth = new \DateTime($period . '-01');
+    $endOfMonth->modify('last day of this month');
+
+    $report = $companyReportService->getCompanyReport($startOfMonth, $endOfMonth);
+
+    return $this->render('admin/reports/report_company.html.twig', [
+        'period' => $period,
+        'report' => $report,
+    ]);
+}
+
+#[Route('/reports/company/pdf', name: 'admin_report_company_pdf')]
+public function companyReportPdf(
+    Request $request,
+    CompanyReportService $companyReportService,
+    PdfService $pdfService
+): Response {
+    $period = $request->query->get('period', date('Y-m'));
+    $startOfMonth = new \DateTime($period . '-01');
+    $endOfMonth = new \DateTime($period . '-01');
+    $endOfMonth->modify('last day of this month');
+
+    $report = $companyReportService->getCompanyReport($startOfMonth, $endOfMonth);
+
+    // Générer le PDF
+    $html = $this->renderView('admin/reports/report_company_pdf.html.twig', [
+        'period' => $period,
+        'report' => $report,
+    ]);
+
+    $filename = 'rapport-entreprise-' . $period . '.pdf';
+
+    return $pdfService->generatePdfResponse($html, $filename);
 }
 
 

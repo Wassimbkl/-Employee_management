@@ -1,0 +1,234 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Rapport Entreprise - {{ period|date('M Y') }}{% endblock %}
+
+{% block page_title %}Rapport Entreprise{% endblock %}
+{% block page_subtitle %}Période : {{ period|date('M Y') }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Navigation période -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-auto">
+                        <label class="form-label">Période</label>
+                        <input type="month" name="period" class="form-control" value="{{ period }}">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-2"></i>Actualiser
+                        </button>
+                    </div>
+                    <div class="col-auto">
+                        <a href="{{ path('admin_report_company_pdf', {'period': period}) }}" class="btn btn-success" target="_blank">
+                            <i class="bi bi-file-earmark-pdf me-2"></i>Imprimer PDF
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques principales -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-value">{{ report.employees.total }}</div>
+                    <div class="stat-card-label">Employés total</div>
+                </div>
+                <div class="stat-card-icon primary">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <small class="text-muted">{{ report.employees.active }} actifs</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-value">{{ report.shifts.total }}</div>
+                    <div class="stat-card-label">Shifts planifiés</div>
+                </div>
+                <div class="stat-card-icon info">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <small class="text-muted">{{ report.shifts.completed }} effectués</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-value">{{ report.hours.total }}</div>
+                    <div class="stat-card-label">Heures travaillées</div>
+                </div>
+                <div class="stat-card-icon success">
+                    <i class="bi bi-clock"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <small class="text-muted">{{ report.hours.day }} jour / {{ report.hours.night }} nuit</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-value">{{ report.shifts.completion_rate }}%</div>
+                    <div class="stat-card-label">Taux réalisation</div>
+                </div>
+                <div class="stat-card-icon warning">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Détails financiers -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-cash-coin text-success me-2"></i>
+                Résumé Financier
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Paiements effectués</span>
+                                <span class="fw-bold text-success">{{ report.financial.total_paid }}€</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Paiements en attente</span>
+                                <span class="fw-bold text-warning">{{ report.financial.pending_payments }}€</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Total engagé</span>
+                                <span class="fw-bold">{{ (report.financial.total_paid + report.financial.pending_payments)|number_format(2, ',', ' ') }}€</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="border rounded p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Coût estimé</span>
+                                <span class="fw-bold text-info">{{ report.financial.estimated_cost }}€</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Taux horaire moyen</span>
+                                <span class="fw-bold">{{ report.financial.avg_hourly_rate }}€</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Écart budgétaire</span>
+                                <span class="fw-bold {{ (report.financial.total_paid + report.financial.pending_payments - report.financial.estimated_cost) > 0 ? 'text-danger' : 'text-success' }}">
+                                    {{ ((report.financial.total_paid + report.financial.pending_payments) - report.financial.estimated_cost)|number_format(2, ',', ' ') }}€
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart text-primary me-2"></i>
+                Répartition
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">Shifts effectués</span>
+                        <span class="fw-bold">{{ report.shifts.completion_rate }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: {{ report.shifts.completion_rate }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">Employés actifs</span>
+                        <span class="fw-bold">{{ report.employees.total > 0 ? (report.employees.active / report.employees.total * 100)|round(1) : 0 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: {{ report.employees.total > 0 ? (report.employees.active / report.employees.total * 100)|round(1) : 0 }}%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted small">Heures de nuit</span>
+                        <span class="fw-bold">{{ report.hours.total > 0 ? (report.hours.night / report.hours.total * 100)|round(1) : 0 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning" style="width: {{ report.hours.total > 0 ? (report.hours.night / report.hours.total * 100)|round(1) : 0 }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-printer text-secondary me-2"></i>
+                Actions
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <button onclick="window.print()" class="btn btn-outline-secondary w-100">
+                            <i class="bi bi-printer me-2"></i>Imprimer
+                        </button>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <a href="{{ path('admin_reports') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-arrow-left me-2"></i>Retour aux rapports
+                        </a>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <a href="{{ path('admin_report_hours_csv', {'period': period}) }}" class="btn btn-outline-success w-100">
+                            <i class="bi bi-file-earmark-spreadsheet me-2"></i>Export heures (CSV)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .card-header {
+        background-color: #f8f9fa !important;
+        border-bottom: 1px solid #dee2e6 !important;
+    }
+    .btn {
+        display: none !important;
+    }
+    .stat-card {
+        break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}

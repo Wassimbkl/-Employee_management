@@ -5,6 +5,7 @@ namespace App\Service\Report;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Twig\Environment;
+use Symfony\Component\HttpFoundation\Response;
 
 class PdfService
 {
@@ -51,5 +52,27 @@ class PdfService
         $dompdf->render();
 
         $dompdf->stream($filename, ['Attachment' => false]);
+    }
+
+    public function generatePdfResponse(string $html, string $filename = 'document.pdf'): Response
+    {
+        // Configuration de Dompdf
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $output = $dompdf->output();
+
+        return new Response($output, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 }

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport Entreprise - {{ period|date('M Y') }}</title>
+    <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #007bff;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .header p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .stats-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 30px;
+            border-collapse: collapse;
+        }
+
+        .stat-card {
+            display: table-cell;
+            width: 25%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            text-align: center;
+            vertical-align: top;
+        }
+
+        .stat-card:not(:last-child) {
+            border-right: none;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #007bff;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-detail {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .section h2 {
+            color: #007bff;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .data-table td {
+            font-size: 11px;
+        }
+
+        .financial-summary {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .financial-grid {
+            display: table;
+            width: 100%;
+        }
+
+        .financial-item {
+            display: table-cell;
+            width: 33.33%;
+            text-align: center;
+        }
+
+        .financial-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .financial-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+        }
+
+        @page {
+            margin: 15mm;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Rapport Entreprise</h1>
+        <p>Période : {{ period|date('F Y') }}</p>
+        <p>Généré le {{ "now"|date('d/m/Y à H:i') }}</p>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="section">
+        <h2>Statistiques Générales</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-value">{{ report.employees.total }}</span>
+                <div class="stat-label">Employés total</div>
+                <div class="stat-detail">{{ report.employees.active }} actifs</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ report.shifts.total }}</span>
+                <div class="stat-label">Shifts programmés</div>
+                <div class="stat-detail">{{ report.shifts.completed }} effectués</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ report.hours.total }}</span>
+                <div class="stat-label">Heures travaillées</div>
+                <div class="stat-detail">{{ report.hours.day }} jour / {{ report.hours.night }} nuit</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ report.shifts.completion_rate }}%</span>
+                <div class="stat-label">Taux de réalisation</div>
+                <div class="stat-detail">des shifts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Détail des employés -->
+    <div class="section">
+        <h2>Détail par Employé</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Employé</th>
+                    <th>Statut</th>
+                    <th>Taux horaire</th>
+                    <th>Shifts</th>
+                    <th>Heures</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in report.employees.list %}
+                <tr>
+                    <td>{{ employee.firstName }} {{ employee.lastName }}</td>
+                    <td>{{ employee.status == 'ACTIF' ? 'Actif' : 'Inactif' }}</td>
+                    <td>{{ employee.hourlyRate }}€/h</td>
+                    <td>{{ employee.shifts_count }}</td>
+                    <td>{{ employee.hours_total }}h</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Résumé financier -->
+    <div class="section">
+        <h2>Résumé Financier</h2>
+        <div class="financial-summary">
+            <div class="financial-grid">
+                <div class="financial-item">
+                    <div class="financial-value">{{ report.financial.total_paid }}€</div>
+                    <div class="financial-label">Paiements effectués</div>
+                </div>
+                <div class="financial-item">
+                    <div class="financial-value">{{ report.financial.pending_payments }}€</div>
+                    <div class="financial-label">Paiements en attente</div>
+                </div>
+                <div class="financial-item">
+                    <div class="financial-value">{{ report.financial.avg_hourly_rate }}€</div>
+                    <div class="financial-label">Taux horaire moyen</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Rapport généré automatiquement par le système de gestion - Entreprise</p>
+    </div>
+</body>
+</html>
